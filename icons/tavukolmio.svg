@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#fff4cf"/>
+  <path d="M256 62 443 386H69Z" fill="#f6c453" stroke="#3b2d14" stroke-width="22" stroke-linejoin="round"/>
+  <path d="M256 134 380 350H132Z" fill="#8fd4c1" opacity=".95"/>
+  <text x="188" y="306" font-family="Arial, sans-serif" font-size="82" font-weight="800" fill="#2b2b2b">ta</text>
+</svg>

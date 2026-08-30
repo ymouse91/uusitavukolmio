@@ -1,0 +1,19 @@
+{
+  "name": "Uusi Tavukolmio",
+  "short_name": "Tavukolmio",
+  "description": "Tavupohjainen kolmiosanapeli iPadin vaakanaytolle.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#fff9e8",
+  "theme_color": "#f6c453",
+  "icons": [
+    {
+      "src": "icons/tavukolmio.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
