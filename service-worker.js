@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uusitavukolmio-v18';
+const CACHE_NAME = 'uusitavukolmio-v19';
 const APP_SHELL = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const APP_SHELL = [
   './app.js',
   './manifest.webmanifest',
   './icons/tavukolmio.svg',
+  './icons/tavukolmio-192.png',
+  './icons/tavukolmio-512.png',
   './data/tavukolmiot.txt',
   './data/sallitut_sanat.txt'
 ];
@@ -29,6 +31,5 @@ self.addEventListener('fetch', (event) => {
       .then((cached) => cached || fetch(event.request))
   );
 });
-
 
 
