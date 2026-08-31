@@ -446,7 +446,7 @@
           <div class="brand-mark" aria-hidden="true"></div>
           <div>
             <h1>Tavukolmio</h1>
-            <p>Uusi PWA-versio käyttää pipeline-kansion kolmioita ja Kotus-puhdistettua sanalistaa.</p>
+            <p>Versio 2.0.</p>
           </div>
         </div>
         <div class="setup-grid">
@@ -457,7 +457,7 @@
             </div>
             <div class="action-row">
               <button type="button" class="secondary" id="addPlayerBtn">Lisää pelaaja</button>
-              <button type="button" class="secondary" id="removePlayerBtn">Poista viimeinen</button>
+              <button type="button" class="secondary" id="removePlayerBtn">Poista pelaaja</button>
             </div>
           </section>
           <section>
