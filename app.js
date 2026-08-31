@@ -222,7 +222,7 @@
       ? {
         left: onSide(vertices.top, vertices.leftCorner, 120, 8),
         right: onSide(vertices.rightCorner, vertices.top, -120, 8),
-        base: onSide(vertices.leftCorner, vertices.rightCorner, 0, 6),
+        base: onSide(vertices.leftCorner, vertices.rightCorner, 0, 8),
         points: { x: center.x, y: center.y + 4, angle: 0 }
       }
       : {
@@ -402,6 +402,14 @@
     const previousPlayer = state.players[state.currentPlayer];
     state.selectedHandIndex = null;
     state.passesInARow += 1;
+    state.lastMove = {
+      player: previousPlayer,
+      words: [],
+      earned: 0,
+      total: state.scores[state.currentPlayer],
+      key: null,
+      passed: true
+    };
     state.message = `${previousPlayer} ohitti vuoron.`;
     if (!maybeDealNextHand()) {
       advanceTurn({
@@ -521,7 +529,7 @@
       <footer class="hand-bar">
         <div class="turn-panel">
           <div class="turn-name">${escapeHtml(state.players[state.currentPlayer])}</div>
-          <div class="last-move">${state.lastMove ? `Edellinen: ${escapeHtml(state.lastMove.player)} +${state.lastMove.earned}, ${state.lastMove.words.map(escapeHtml).join(', ')}` : `Käsi ${state.handsToPlay - state.handsLeft + 1}/${state.handsToPlay}`}</div>
+          <div class="turn-meta">${renderTurnMeta()}</div>
         </div>
         <div class="hand-list">${state.turnGate ? renderHiddenHand() : renderHand()}</div>
         <div class="action-row">
@@ -614,6 +622,13 @@
       </button>`).join('');
   }
 
+  function renderTurnMeta() {
+    if (!state.lastMove) return `Käsi ${state.handsToPlay - state.handsLeft + 1}/${state.handsToPlay}`;
+    if (state.lastMove.passed) return `Edellinen: ${escapeHtml(state.lastMove.player)}<br>ohitti vuoron`;
+    const words = state.lastMove.words.map(escapeHtml).join(', ');
+    return `Edellinen: ${escapeHtml(state.lastMove.player)} +${state.lastMove.earned}<br>${words}`;
+  }
+
   function renderHiddenHand() {
     return '<div class="hand-hidden">Seuraavan pelaajan kolmiot ovat piilossa.</div>';
   }
@@ -627,11 +642,11 @@
     return `
       <div class="modal-backdrop turn-gate">
         <section class="modal turn-dialog" role="dialog" aria-modal="true" aria-labelledby="turnGateTitle">
-          <h2 id="turnGateTitle">Seuraavana vuorossa: ${escapeHtml(state.turnGate.nextPlayer)}</h2>
           <div class="turn-summary">
             <div>${summary}</div>
             <strong>${previous.earned} pistettä</strong>
           </div>
+          <h2 id="turnGateTitle">Seuraavana vuorossa: ${escapeHtml(state.turnGate.nextPlayer)}</h2>
           <button type="button" class="primary" id="continueTurnBtn">Aloita vuoro</button>
         </section>
       </div>

@@ -269,7 +269,7 @@ input { flex: 1; min-width: 0; }
 
 .turn-panel { min-width: 0; max-width: 120px; }
 .turn-name { font-weight: 900; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.last-move { color: var(--muted); font-size: 14px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.turn-meta { color: var(--muted); font-size: 13px; margin-top: 4px; line-height: 1.2; max-height: 34px; overflow: hidden; }
 
 .action-row { display: flex; align-items: center; gap: 6px; }
 
@@ -317,8 +317,8 @@ input { flex: 1; min-width: 0; }
 }
 
 .turn-dialog h2 {
-  font-size: 34px;
-  margin-bottom: 18px;
+  font-size: 30px;
+  margin-bottom: 22px;
 }
 
 .turn-summary {
