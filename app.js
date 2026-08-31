@@ -246,6 +246,8 @@
     for (const rotated of candidates) {
       if (rotated.orientation && rotated.orientation !== orientation) continue;
       const ownSides = sidesFor(rotated, orientation);
+      const words = [];
+      let earned = 0;
       for (const [dq, dr, ownSide] of neighborOffsets(orientation)) {
         const neighborKey = keyOf(q + dq, r + dr);
         const neighbor = state.board.get(neighborKey);
@@ -255,14 +257,15 @@
         const neighborSides = sidesFor(neighbor, neighborOrientation);
         const a = ownSides[ownSide];
         const b = neighborSides[oppositeSide[ownSide]];
-        const possibleWords = [a + b, b + a].map(normalizeWord).filter((word) => state.wordList.has(word));
+        const word = [a + b, b + a].map(normalizeWord).find((candidate) => state.wordList.has(candidate));
 
-        if (possibleWords.length) {
-          const earned = rotated.points + neighbor.points;
-          if (!best || earned > best.earned) {
-            best = { triangle: rotated, orientation, earned, words: possibleWords, key };
-          }
+        if (word) {
+          words.push(word);
+          earned += rotated.points + neighbor.points;
         }
+      }
+      if (words.length && (!best || earned > best.earned)) {
+        best = { triangle: rotated, orientation, earned, words, key };
       }
     }
     return best;
