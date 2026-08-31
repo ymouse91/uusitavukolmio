@@ -626,7 +626,7 @@
     if (!state.lastMove) return `Käsi ${state.handsToPlay - state.handsLeft + 1}/${state.handsToPlay}`;
     if (state.lastMove.passed) return `Edellinen: ${escapeHtml(state.lastMove.player)}<br>ohitti vuoron`;
     const words = formatWords(state.lastMove.words);
-    return `Edellinen: ${escapeHtml(state.lastMove.player)} +${state.lastMove.earned}<br>${words}`;
+    return `Edellinen: ${escapeHtml(state.lastMove.player)}<br>+${state.lastMove.earned} pistettä<br>${words}`;
   }
 
   function formatWords(words) {
