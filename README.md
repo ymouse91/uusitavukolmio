@@ -7,7 +7,7 @@ Staattinen HTML/JS/CSS PWA-versio iPadin vaakanaytolle.
 Selain ei yleensa anna `fetch`-pyyntojen lukea paikallisia `data/*.txt`-tiedostoja suoraan `file://`-osoitteesta, joten kaynnista kansiossa kevyt palvelin:
 
 ```powershell
-cd C:\Users\jouko\Documents\uusitavukolmio
+
 python -m http.server 8877
 ```
 
