@@ -185,7 +185,7 @@ input { flex: 1; min-width: 0; }
 }
 
 .hand-bar {
-  grid-template-columns: minmax(140px, .18fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(112px, 120px) auto auto;
   border-top: 2px solid var(--line);
 }
 
@@ -195,8 +195,15 @@ input { flex: 1; min-width: 0; }
   display: flex;
   align-items: center;
   gap: 6px;
-  overflow: auto;
   scrollbar-width: thin;
+}
+
+.score-strip,
+.meta-row { overflow: auto; }
+
+.hand-list {
+  justify-content: flex-end;
+  overflow: visible;
 }
 
 .score-pill {
@@ -260,7 +267,7 @@ input { flex: 1; min-width: 0; }
   font-weight: 800;
 }
 
-.turn-panel { min-width: 0; }
+.turn-panel { min-width: 0; max-width: 120px; }
 .turn-name { font-weight: 900; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .last-move { color: var(--muted); font-size: 14px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
