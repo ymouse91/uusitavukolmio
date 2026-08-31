@@ -6,8 +6,8 @@
   const ENABLE_SERVICE_WORKER = true;
 
   const app = document.getElementById('app');
-  const startKey = '13,9';
-  const startPosition = { q: 13, r: 9 };
+  const startPosition = { q: 13, r: 8 };
+  const startKey = keyOf(startPosition.q, startPosition.r);
   const side = 126;
   const height = Math.sqrt(3) / 2 * side;
   const boardSize = { cols: 27, rows: 18 };
@@ -325,7 +325,7 @@
     state.board = new Map();
     state.hands = uniqueNames.map(() => generateHand());
     const startTriangle = drawTriangle(true) || drawTriangle(false);
-    state.board.set(startKey, { ...startTriangle, justPlaced: true });
+    state.board.set(startKey, { ...startTriangle, orientation: 'down', justPlaced: true });
     state.currentPlayer = 0;
     state.selectedHandIndex = null;
     state.passesInARow = 0;
@@ -625,8 +625,12 @@
   function renderTurnMeta() {
     if (!state.lastMove) return `Käsi ${state.handsToPlay - state.handsLeft + 1}/${state.handsToPlay}`;
     if (state.lastMove.passed) return `Edellinen: ${escapeHtml(state.lastMove.player)}<br>ohitti vuoron`;
-    const words = state.lastMove.words.map(escapeHtml).join(', ');
+    const words = formatWords(state.lastMove.words);
     return `Edellinen: ${escapeHtml(state.lastMove.player)} +${state.lastMove.earned}<br>${words}`;
+  }
+
+  function formatWords(words) {
+    return words.map((word) => escapeHtml(word.toLocaleUpperCase('fi-FI'))).join(', ');
   }
 
   function renderHiddenHand() {
@@ -635,7 +639,7 @@
 
   function renderTurnGate() {
     const previous = state.turnGate.previousTurn;
-    const words = previous.words?.length ? previous.words.map(escapeHtml).join(', ') : 'ei muodostettua sanaa';
+    const words = previous.words?.length ? formatWords(previous.words) : 'ei muodostettua sanaa';
     const summary = previous.passed
       ? `${escapeHtml(previous.player)} ohitti vuoron.`
       : `${escapeHtml(previous.player)} muodosti sanan ${words}.`;
