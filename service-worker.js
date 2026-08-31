@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uusitavukolmio-v14';
+const CACHE_NAME = 'uusitavukolmio-v15';
 const APP_SHELL = [
   './',
   './index.html',

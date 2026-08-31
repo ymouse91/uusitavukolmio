@@ -43,6 +43,7 @@
   }
 
   const state = {
+    sourceTriangles: [],
     allTriangles: [],
     wordList: new Set(),
     players: [],
@@ -54,6 +55,9 @@
     board: new Map(),
     handsToPlay: 2,
     handsLeft: 2,
+    playAllTriangles: false,
+    handNumber: 1,
+    startingPlayer: 0,
     passesInARow: 0,
     foundWords: new Set(),
     lastMove: null,
@@ -92,6 +96,42 @@
     return new Set(text.split(/\r?\n/).map(normalizeWord).filter((word) => word.length > 1));
   }
 
+  function expandTriangles(triangles) {
+    return triangles.flatMap((triangle) => [
+      triangle,
+      {
+        ...triangle,
+        id: `${triangle.id}-permuted`,
+        syllables: [triangle.syllables[2], triangle.syllables[1], triangle.syllables[0]],
+        permuted: true
+      }
+    ]);
+  }
+
+  function handOptionsForPlayerCount(playerCount) {
+    if (playerCount <= 1) return [{ value: 'all', label: 'Kaikki kolmiot' }];
+    if (playerCount === 2) return [{ value: '6', label: '6' }, { value: '8', label: '8' }];
+    if (playerCount === 3) return [{ value: '3', label: '3' }, { value: '6', label: '6' }];
+    if (playerCount === 4) return [{ value: '4', label: '4' }];
+    return [{ value: '5', label: '5' }];
+  }
+
+  function renderHandOptions(playerCount) {
+    return handOptionsForPlayerCount(playerCount)
+      .map((option, index) => `<option value="${option.value}" ${index === 0 ? 'selected' : ''}>${option.label}</option>`)
+      .join('');
+  }
+
+  function requiredTriangleCount(playerCount, handsValue) {
+    if (handsValue === 'all') return state.sourceTriangles.length;
+    return 1 + playerCount * Number(handsValue) * 6;
+  }
+
+  function deckForGame(playerCount, handsValue) {
+    const base = state.sourceTriangles;
+    return requiredTriangleCount(playerCount, handsValue) > base.length ? expandTriangles(base) : base;
+  }
+
   function shuffle(items) {
     const copy = [...items];
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -117,10 +157,10 @@
     return { id: triangle.id, syllables: [...triangle.syllables], points: triangle.points, orientation: 'up' };
   }
 
-  function generateHand() {
+  function generateHand(size = 6) {
     const hand = [];
     let lowCount = 0;
-    while (hand.length < 6) {
+    while (hand.length < size) {
       const triangle = drawTriangle(lowCount < 3);
       if (!triangle) break;
       hand.push(triangle);
@@ -286,10 +326,24 @@
     return moves;
   }
 
-  function maybeDealNextHand() {
+  function maybeDealNextHand(previousTurn = null) {
     const everyoneOut = state.hands.every((hand) => hand.length === 0);
     const noMoves = validMovesForCurrentPlayer().length === 0 && state.passesInARow >= state.players.length;
     if (!everyoneOut && !noMoves) return false;
+
+    if (state.playAllTriangles) {
+      const remaining = availableTriangles(false).length;
+      if (remaining > 0) {
+        state.hands = [generateHand(Math.min(6, remaining))];
+        state.handNumber += 1;
+        state.passesInARow = 0;
+        state.selectedHandIndex = null;
+        state.message = remaining <= 6 ? 'Viimeinen vajaa käsi alkaa.' : 'Uusi käsi alkaa.';
+        return true;
+      }
+      finishGame(noMoves ? 'Siirtoja ei enää löytynyt. Peli päättyi.' : 'Kaikki kolmiot pelattiin.');
+      return true;
+    }
 
     if (state.handsLeft > 1) {
       const needed = state.players.length * 6;
@@ -299,9 +353,18 @@
       }
       state.hands = state.players.map(() => generateHand());
       state.handsLeft -= 1;
+      state.handNumber += 1;
+      state.startingPlayer = (state.startingPlayer + 1) % state.players.length;
+      state.currentPlayer = state.startingPlayer;
       state.passesInARow = 0;
       state.selectedHandIndex = null;
       state.message = state.handsLeft === 1 ? 'Viimeinen käsi alkaa.' : 'Uusi käsi alkaa.';
+      if (state.players.length > 1 && previousTurn) {
+        state.turnGate = {
+          nextPlayer: state.players[state.currentPlayer],
+          previousTurn
+        };
+      }
       return true;
     }
 
@@ -315,11 +378,18 @@
       .filter(Boolean);
     if (!names.length) names.push('Pelaaja 1');
 
-    const uniqueNames = names.filter((name, index) => names.indexOf(name) === index).slice(0, 6);
+    const uniqueNames = names.filter((name, index) => names.indexOf(name) === index).slice(0, 5);
     state.players = uniqueNames;
     state.scores = uniqueNames.map(() => 0);
-    state.handsToPlay = Number(form.elements.handsToPlay.value) || 2;
+    const handOptions = handOptionsForPlayerCount(uniqueNames.length);
+    const selectedHands = form.elements.handsToPlay.value;
+    const handsValue = handOptions.some((option) => option.value === selectedHands) ? selectedHands : handOptions[0].value;
+    state.playAllTriangles = handsValue === 'all';
+    state.handsToPlay = state.playAllTriangles ? 0 : Number(handsValue);
     state.handsLeft = state.handsToPlay;
+    state.handNumber = 1;
+    state.startingPlayer = 0;
+    state.allTriangles = shuffle(deckForGame(uniqueNames.length, handsValue));
     state.usedTriangleIds = new Set();
     state.foundWords = new Set();
     state.board = new Map();
@@ -368,7 +438,11 @@
     state.passesInARow = 0;
     state.selectedHandIndex = null;
 
-    if (!maybeDealNextHand()) {
+    if (!maybeDealNextHand({
+      player: state.lastMove.player,
+      words: state.lastMove.words,
+      earned: state.lastMove.earned
+    })) {
       advanceTurn({
         player: state.lastMove.player,
         words: state.lastMove.words,
@@ -411,7 +485,12 @@
       passed: true
     };
     state.message = `${previousPlayer} ohitti vuoron.`;
-    if (!maybeDealNextHand()) {
+    if (!maybeDealNextHand({
+      player: previousPlayer,
+      words: [],
+      earned: 0,
+      passed: true
+    })) {
       advanceTurn({
         player: previousPlayer,
         words: [],
@@ -454,7 +533,7 @@
           <div class="brand-mark" aria-hidden="true"></div>
           <div>
             <h1>Tavukolmio</h1>
-            <p>Versio 2.0.</p>
+            <p>Versio 2.0.1</p>
           </div>
         </div>
         <div class="setup-grid">
@@ -472,9 +551,7 @@
             <h2>Asetukset</h2>
             <label class="option-row">Käsiä
               <select name="handsToPlay">
-                <option value="1">1</option>
-                <option value="2" selected>2</option>
-                <option value="3">3</option>
+                ${renderHandOptions(2)}
               </select>
             </label>
             <div class="rules-box">
@@ -494,14 +571,25 @@
 
     const form = document.getElementById('startForm');
     const nameFields = document.getElementById('nameFields');
+    const handsSelect = form.elements.handsToPlay;
+    const updateHandOptions = () => {
+      const currentValue = handsSelect.value;
+      const options = handOptionsForPlayerCount(nameFields.children.length);
+      handsSelect.innerHTML = options.map((option) => `<option value="${option.value}">${option.label}</option>`).join('');
+      handsSelect.value = options.some((option) => option.value === currentValue) ? currentValue : options[0].value;
+    };
     document.getElementById('addPlayerBtn').addEventListener('click', () => {
-      if (nameFields.children.length >= 6) return;
+      if (nameFields.children.length >= 5) return;
       const n = nameFields.children.length + 1;
       nameFields.insertAdjacentHTML('beforeend', `<div class="field-row"><input data-player-name autocomplete="off" placeholder="Pelaaja ${n}"></div>`);
+      updateHandOptions();
       nameFields.lastElementChild.querySelector('input').focus();
     });
     document.getElementById('removePlayerBtn').addEventListener('click', () => {
-      if (nameFields.children.length > 1) nameFields.lastElementChild.remove();
+      if (nameFields.children.length > 1) {
+        nameFields.lastElementChild.remove();
+        updateHandOptions();
+      }
     });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -623,10 +711,14 @@
   }
 
   function renderTurnMeta() {
-    if (!state.lastMove) return `Käsi ${state.handsToPlay - state.handsLeft + 1}/${state.handsToPlay}`;
+    if (!state.lastMove) return handLabel();
     if (state.lastMove.passed) return `Edellinen: ${escapeHtml(state.lastMove.player)}<br>ohitti vuoron`;
     const words = formatWords(state.lastMove.words);
     return `Edellinen: ${escapeHtml(state.lastMove.player)}<br>+${state.lastMove.earned} pistettä<br>${words}`;
+  }
+
+  function handLabel() {
+    return state.playAllTriangles ? `Käsi ${state.handNumber}` : `Käsi ${state.handNumber}/${state.handsToPlay}`;
   }
 
   function formatWords(words) {
@@ -746,7 +838,8 @@
   async function init() {
     try {
       const [trianglesText, wordsText] = await Promise.all([loadText(DATA.trianglesUrl), loadText(DATA.wordsUrl)]);
-      state.allTriangles = shuffle(parseTriangles(trianglesText));
+      state.sourceTriangles = parseTriangles(trianglesText);
+      state.allTriangles = state.sourceTriangles;
       state.wordList = parseWords(wordsText);
       if (!state.allTriangles.length) throw new Error('Kolmiotiedosto on tyhjä tai väärässä muodossa.');
       if (!state.wordList.size) throw new Error('Sanalista on tyhjä tai väärässä muodossa.');
