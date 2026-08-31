@@ -297,10 +297,12 @@
         const neighborSides = sidesFor(neighbor, neighborOrientation);
         const a = ownSides[ownSide];
         const b = neighborSides[oppositeSide[ownSide]];
-        const word = [a + b, b + a].map(normalizeWord).find((candidate) => state.wordList.has(candidate));
+        const wordMatches = [a + b, b + a]
+          .map(normalizeWord)
+          .filter((candidate, index, candidates) => state.wordList.has(candidate) && candidates.indexOf(candidate) === index);
 
-        if (word) {
-          words.push(word);
+        if (wordMatches.length) {
+          words.push(wordMatches);
           earned += rotated.points + neighbor.points;
         }
       }
@@ -427,7 +429,7 @@
     state.board.set(placement.key, { ...placement.triangle, justPlaced: true });
     state.hands[state.currentPlayer].splice(state.selectedHandIndex, 1);
     state.scores[state.currentPlayer] += placement.earned;
-    placement.words.forEach((word) => state.foundWords.add(word));
+    placement.words.flat().forEach((word) => state.foundWords.add(word));
     state.lastMove = {
       player: state.players[state.currentPlayer],
       words: placement.words,
@@ -533,7 +535,7 @@
           <div class="brand-mark" aria-hidden="true"></div>
           <div>
             <h1>Tavukolmio</h1>
-            <p>Versio 2.0.1</p>
+            <p>Versio 2.0.2</p>
           </div>
         </div>
         <div class="setup-grid">
@@ -722,7 +724,12 @@
   }
 
   function formatWords(words) {
-    return words.map((word) => escapeHtml(word.toLocaleUpperCase('fi-FI'))).join(', ');
+    return words
+      .map((word) => {
+        const group = Array.isArray(word) ? word : [word];
+        return group.map((part) => escapeHtml(part.toLocaleUpperCase('fi-FI'))).join('/');
+      })
+      .join(', ');
   }
 
   function renderHiddenHand() {
