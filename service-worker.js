@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uusitavukolmio-v17';
+const CACHE_NAME = 'uusitavukolmio-v18';
 const APP_SHELL = [
   './',
   './index.html',
@@ -24,7 +24,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
+  event.respondWith(
+    caches.match(event.request, { ignoreSearch: true })
+      .then((cached) => cached || fetch(event.request))
+  );
 });
 
 

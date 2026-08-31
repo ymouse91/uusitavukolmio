@@ -110,7 +110,7 @@
 
   function handOptionsForPlayerCount(playerCount) {
     if (playerCount <= 1) return [{ value: 'all', label: 'Kaikki kolmiot' }];
-    if (playerCount === 2) return [{ value: '6', label: '6' }, { value: '8', label: '8' }];
+    if (playerCount === 2) return [{ value: '4', label: '4' }, { value: '6', label: '6' }, { value: '8', label: '8' }];
     if (playerCount === 3) return [{ value: '3', label: '3' }, { value: '6', label: '6' }];
     if (playerCount === 4) return [{ value: '4', label: '4' }];
     return [{ value: '5', label: '5' }];
@@ -340,7 +340,7 @@
         state.handNumber += 1;
         state.passesInARow = 0;
         state.selectedHandIndex = null;
-        state.message = remaining <= 6 ? 'Viimeinen vajaa käsi alkaa.' : 'Uusi käsi alkaa.';
+        state.message = remaining <= 6 ? 'Viimeinen vajaa jako alkaa.' : 'Uusi jako alkaa.';
         return true;
       }
       finishGame(noMoves ? 'Siirtoja ei enää löytynyt. Peli päättyi.' : 'Kaikki kolmiot pelattiin.');
@@ -350,7 +350,7 @@
     if (state.handsLeft > 1) {
       const needed = state.players.length * 6;
       if (availableTriangles(false).length < needed) {
-        finishGame('Kolmiot loppuivat ennen uutta kättä.');
+        finishGame('Kolmiot loppuivat ennen uutta jakoa.');
         return true;
       }
       state.hands = state.players.map(() => generateHand());
@@ -360,7 +360,7 @@
       state.currentPlayer = state.startingPlayer;
       state.passesInARow = 0;
       state.selectedHandIndex = null;
-      state.message = state.handsLeft === 1 ? 'Viimeinen käsi alkaa.' : 'Uusi käsi alkaa.';
+      state.message = state.handsLeft === 1 ? 'Viimeinen jako alkaa.' : 'Uusi jako alkaa.';
       if (state.players.length > 1 && previousTurn) {
         state.turnGate = {
           nextPlayer: state.players[state.currentPlayer],
@@ -535,7 +535,7 @@
           <div class="brand-mark" aria-hidden="true"></div>
           <div>
             <h1>Tavukolmio</h1>
-            <p>Versio 2.0.2</p>
+            <p>Versio 2.0.3</p>
           </div>
         </div>
         <div class="setup-grid">
@@ -551,7 +551,7 @@
           </section>
           <section>
             <h2>Asetukset</h2>
-            <label class="option-row">Käsiä
+            <label class="option-row">Jakoja
               <select name="handsToPlay">
                 ${renderHandOptions(2)}
               </select>
@@ -720,7 +720,7 @@
   }
 
   function handLabel() {
-    return state.playAllTriangles ? `Käsi ${state.handNumber}` : `Käsi ${state.handNumber}/${state.handsToPlay}`;
+    return state.playAllTriangles ? `Jako ${state.handNumber}` : `Jako ${state.handNumber}/${state.handsToPlay}`;
   }
 
   function formatWords(words) {
